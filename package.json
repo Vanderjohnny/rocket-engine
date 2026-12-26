@@ -1,0 +1,10 @@
+{
+  "name": "rocket-engine",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=esm --outfile=docs/app.js",
+    "start": "esbuild src/main.js --bundle --format=esm --outfile=docs/app.js --servedir=docs --watch"
+  },
+  "dependencies": { "three": "^0.188.0" },
+  "devDependencies": { "esbuild": "^0.28.2" }
+}
