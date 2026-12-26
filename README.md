@@ -1,27 +1,27 @@
 # Rocket Engine
 
-Motor de foguete interativo em 3D, direto no navegador.
+An interactive 3D rocket engine that runs in your browser.
 
-**Abrir a página:** https://vanderjohnny.github.io/rocket-engine/
+**Open the page:** https://vanderjohnny.github.io/rocket-engine/
 
-- **Motor:** ligue, mude a potência, incline o motor, suba a altitude e veja as bombas por dentro.
-- **Montagem:** 22 passos do motor e 13 do foguete, com a função, o material e o encaixe de cada peça.
-- **Foguete:** foguete completo em escala, com lançamento, separação dos estágios e comparação de tamanhos.
+- **Engine:** start it, change the power, tilt it, raise the altitude and look inside the pumps.
+- **Assembly:** 22 steps for the engine and 13 for the rocket, with the function, material and fit of each part.
+- **Rocket:** the full rocket to scale, with launch, stage separation and a size comparison.
 
-## Mudar a página
+## Changing the page
 
-Os textos das peças ficam em `src/textos.js`. A página pronta fica em `docs`.
+The part descriptions are in `src/textos.js`. The finished page is in `docs`.
 
 ```
 npm install
-npm start        # abre em http://localhost:8000
-npm run build    # atualiza docs/app.js
+npm start        # opens at http://localhost:8000
+npm run build    # updates docs/app.js
 ```
 
-## Sobre o modelo
+## About the model
 
-Modelo didático inspirado no Raptor e na Starship, com valores aproximados. Não serve como referência de engenharia e não tem ligação com a SpaceX.
+An educational model inspired by Raptor and Starship, with approximate values. It is not an engineering reference and is not affiliated with SpaceX.
 
-Feito com [three.js](https://threejs.org) (licença MIT) e a fonte Archivo (licença SIL Open Font). Modelo criado no Blender.
+Built with [three.js](https://threejs.org) (MIT license) and the Archivo typeface (SIL Open Font License). Modeled in Blender.
 
-Criado por [Alexandre Guerra](https://www.instagram.com/alexandreguerrra/).
+Created by [Alexandre Guerra](https://www.instagram.com/alexandreguerrra/).

@@ -16,7 +16,7 @@ float ero=clamp(1.-v*1.25*(1.-n),0.,1.);float d=1.-.6*min(1.,diam)+diam*pow(.5+.
 gl_FragColor=vec4(mix(c1,c2,clamp(v*1.5-.05,0.,1.))*(I*p*f*pow(1.-v,duro)*clamp(v*60.,0.,1.)*ero*d*(.4+.9*n)),1.);}`;
 const geo=(()=>{const g=new T.CylinderGeometry(1,1,1,40,48,true);const u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setY(i,Math.pow(1-u.getY(i),1.25));return g})();
 const CAM=[['externa',.60,[1,.19,.02],[1,.06,.004],1.25,1.4,0,.9,7.4,5],['media',.50,[1,.28,.12],[1,.11,.025],.7,1.5,.5,1.3,5.6,7],['nucleo',.30,[.32,.52,1],[.5,.25,1],2.0,1.7,2.4,1.7,4.6,9]];
-export class Fogo{ // matrizes: posição de cada saída de motor (jato aponta para -y)
+export class Fogo{ // matrices: position of each engine exit (the jet points to -y)
  constructor(matrizes,{escala=1,abre=3.4,comp=1,forca=1}={}){this.g=new T.Group();this.k=[];this.esc=escala;this.comp=comp;this.forca=forca;
   for(const[n,r,c1,c2,I,ni,di,du,co,es]of CAM){const u={t:{value:0},p:{value:0},L:{value:1},R0:{value:r*escala},W:{value:1},vac:{value:0},abre:{value:abre},I:{value:I*forca},niti:{value:ni},diam:{value:di},nd:{value:6},duro:{value:du},esc:{value:es},c1:{value:new T.Vector3(...c1)},c2:{value:new T.Vector3(...c2)}};
    const m=new T.ShaderMaterial({uniforms:u,vertexShader:VS,fragmentShader:FS,transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide});
@@ -25,7 +25,7 @@ export class Fogo{ // matrizes: posição de cada saída de motor (jato aponta p
   for(const{n,u,co}of this.k){let f=p*(n=='externa'?Math.pow(ar,.35)+.05:n=='media'?.55+.45*ar:.25+.75*ar);if(n=='externa')f+=pop*1.5;if(n!='nucleo')f*=1-.72*vac;else f*=1-.45*vac;
    u.p.value=f;u.t.value=t%600;u.nd.value=(5.2+2.6*(1-p))*(1-.55*vac);u.L.value=this.esc*this.comp*co*(.3+.7*p)*(1+1.1*vac)*tr;u.W.value=.9+.1*p+pop*.7;u.vac.value=Math.pow(Math.max(0,vac*1.02-.02),1.6)}}
  quantos(n){for(const k of this.k)k.o.count=n}}
-export class Nuvens{ // fumaça macia, sempre virada para a câmera
+export class Nuvens{ // soft smoke that always faces the camera
  constructor(n){this.n=n;const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));g.setIndex([0,1,2,0,2,3]);this.a=new T.InstancedBufferAttribute(new Float32Array(n*4),4);this.c=new T.InstancedBufferAttribute(new Float32Array(n*4),4);g.setAttribute('a',this.a);g.setAttribute('c',this.c);g.instanceCount=n;
   this.o=new T.Mesh(g,new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{chao:{value:0}},vertexShader:`attribute vec4 a,c;varying float al;uniform float chao;varying vec2 p;varying vec4 k;varying float id;void main(){p=position.xy;k=c;id=float(gl_InstanceID)*1.37;vec4 v=viewMatrix*vec4(a.xyz,1.);float r=float(gl_InstanceID)*2.4;v.xy+=mat2(cos(r),sin(r),-sin(r),cos(r))*position.xy*a.w;k.a*=smoothstep(a.w*.2,a.w*1.6,-v.z);vec3 w=(inverse(viewMatrix)*v).xyz;al=(w.y-chao)/a.w;gl_Position=projectionMatrix*v;}`,
    fragmentShader:RUIDO+`varying vec2 p;varying vec4 k;varying float id;varying float al;void main(){float d=length(p);float n=fb3(vec3(p*2.3+mod(id,17.)*3.1,mod(id,7.)));float o=smoothstep(1.,.05,d+(n-.5)*.9)*k.a*smoothstep(0.,.55,al);if(o<.004)discard;gl_FragColor=vec4(k.rgb*(.55+.9*n),o);}`}));this.o.frustumCulled=false;this.o.renderOrder=4}

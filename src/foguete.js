@@ -1,6 +1,6 @@
 import * as T from 'three';import{mergeGeometries}from'three/addons/utils/BufferGeometryUtils.js';import{Fogo,Nuvens,RUIDO}from'./fogo.js';
 const V=(x,y,z)=>new T.Vector3(x,y,z),cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
-export const BASE=18;// altura da mesa: o booster começa em y=0 do foguete
+export const BASE=18;// mount height: the booster starts at y=0 of the rocket
 const HB=71,R=4.5;
 const TAB=[[0,0,0],[10,.35,250],[20,1.4,480],[40,5,950],[60,11,1500],[100,28,3000],[160,65,5600],[170,71,5700],[230,100,7800],[300,125,10800],[400,143,17000],[480,149,24500],[510,150,26500],[900,150,26500]];
 export const perfil=t=>{if(t<=0)return[0,0];if(t<10){const f=t/10;return[.35*f*f,250*f]}let i=1;while(i<TAB.length-1&&TAB[i][0]<t)i++;const a=TAB[i-1],b=TAB[i],f=cl((t-a[0])/(b[0]-a[0]));return[a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f]};
@@ -14,7 +14,7 @@ export function criarFoguete(env){const s=new T.Scene();s.environment=env;s.envi
  const P={};const parte=(id,pai,ex)=>{const g=new T.Group();g.userData={id,ex:V(...ex)};pai.add(g);P[id]=g;return g};
  const me=(g,m,p,y=0)=>{const o=new T.Mesh(g,m);o.position.y=y;o.castShadow=o.receiveShadow=true;p.add(o);return o};
  const casca=(pts,m,p,seg=72)=>{const L=pts.map(q=>new T.Vector2(q[0],q[1]));const a=me(new T.LatheGeometry(L,seg),m,p),b=me(new T.LatheGeometry(L,seg,Math.PI*.42,Math.PI*1.45),m,p);a.userData.cheio=1;b.userData.corte=1;return[a,b]};
- // ---- motor simplificado (3,1 m)
+ // ---- simplified engine (3.1 m)
  const motor=(re,L)=>{const g=[],pt=[];for(let i=0;i<=14;i++){const t=i/14;pt.push(new T.Vector2(.16+(re-.16)*Math.pow(1-Math.pow(1-t,2.05),.93),-1.3-L*t))}g.push(new T.LatheGeometry(pt,28));g.push(new T.CylinderGeometry(.27,.27,.6,18).translate(0,-1.02,0));g.push(new T.CylinderGeometry(.33,.3,.6,18).translate(0,-.4,0));g.push(new T.CylinderGeometry(.18,.2,.9,14).translate(.6,-.6,0));g.push(new T.TorusGeometry(.33,.07,8,24).rotateX(Math.PI/2).translate(0,-.4,0));g.push(new T.TorusGeometry(re,.035,6,32).rotateX(Math.PI/2).translate(0,-1.3-L,0));return mergeGeometries(g.map(x=>{const q=x.toNonIndexed();q.deleteAttribute('uv');return q}))};
  const mSL=motor(.65,1.8),mVac=motor(1.2,2.7),mm=M(0x8f8478,.34,.9);
  const pos=[];for(const[n,r,o]of[[3,.86,.5],[10,2.35,0],[20,3.82,0]])for(let i=0;i<n;i++){const a=(i+o)/n*2*Math.PI;pos.push([r*Math.cos(a),r*Math.sin(a)])}
@@ -22,41 +22,41 @@ export function criarFoguete(env){const s=new T.Scene();s.environment=env;s.envi
  const MO=parte('motoresB',booster,[0,-22,0]);inst(mSL,pos,3.1,MO);
  const fB=new Fogo(pos.map(([x,z])=>new T.Matrix4().makeTranslation(x,.05,z)),{comp:1.15,forca:.42});booster.add(fB.g);const fG=new Fogo([new T.Matrix4().makeTranslation(0,-1,0)],{escala:6.8,comp:3.1,abre:7,forca:.62});booster.add(fG.g);
  const SA=parte('saia',booster,[0,14,0]);casca([[4.52,.5],[4.52,3.6]],esc,SA);me(new T.CylinderGeometry(4.45,4.45,.35,64),est,SA,3.35);
- // ---- tanques
+ // ---- tanks
  const tanque=(p,y0,y1,cor,liqCor)=>{const r=R-.12,d=1.7;const c=M(0xc4c7ca,.35,.85),L=[];for(let i=0;i<=10;i++)L.push([Math.max(.01,r*Math.sin(i/10*Math.PI/2)),y0+d*(1-Math.cos(i/10*Math.PI/2))]);for(let i=0;i<=10;i++)L.push([Math.max(.01,r*Math.cos(i/10*Math.PI/2)),y1-d+d*Math.sin(i/10*Math.PI/2)]);const[a,b]=casca(L,c,p);a.scale.set(.985,1,.985);b.scale.set(.985,1,.985);
   const u={n:{value:1},cor:{value:new T.Color(liqCor)}};const q=[];for(let i=0;i<=10;i++)q.push(new T.Vector2(Math.max(.01,(r-.14)*Math.sin(i/10*Math.PI/2)),d*(1-Math.cos(i/10*Math.PI/2))));const H=y1-y0-d-.8;q.push(new T.Vector2(r-.14,H),new T.Vector2(.01,H));
   const li=new T.Mesh(new T.LatheGeometry(q,56,Math.PI*.42,Math.PI*1.45),new T.MeshStandardMaterial({color:liqCor,roughness:.12,metalness:.1,emissive:liqCor,emissiveIntensity:.28,side:T.DoubleSide}));li.position.y=y0+.12;li.userData.corte=1;p.add(li);li.userData.nivel=v=>{li.scale.y=Math.max(.05,v)};return li};
  const l1=tanque(parte('loxB',booster,[0,0,34]),3.8,38,0,0x2f7fd0),l2=tanque(parte('ch4B',booster,[0,0,34]),38,62,0,0xe0701c);{const tb=me(new T.CylinderGeometry(.55,.55,35,24),M(0xe0a060,.4,.7),P.loxB,21);tb.userData.corte=1}
  const CB=parte('chapaB',booster,[0,40,0]);casca([[R,3.6],[R,67.4]],aco(9),CB);for(let k=0;k<4;k++){const a=k*Math.PI/2+Math.PI/4;const o=me(new T.BoxGeometry(.55,24,1.1),cinza,CB,16);o.position.x=Math.cos(a)*4.62;o.position.z=Math.sin(a)*4.62;o.rotation.y=-a}
- // ---- aletas em grade
+ // ---- grid fins
  const AL=parte('aletas',booster,[0,0,0]);const gl=[];for(let i=0;i<=6;i++)gl.push(new T.BoxGeometry(.07,.55,3).translate(i*.6-1.8,0,0));for(let i=0;i<=5;i++)gl.push(new T.BoxGeometry(3.6,.55,.07).translate(0,0,i*.6-1.5));for(const z of[-1.5,1.5])gl.push(new T.BoxGeometry(3.7,.75,.14).translate(0,0,z));gl.push(new T.BoxGeometry(.9,.5,.6).translate(-2.1,0,0));const gg=mergeGeometries(gl);const al=[];for(let k=0;k<4;k++){const h=new T.Group();h.rotation.y=k*Math.PI/2+Math.PI/4;const o=me(gg,esc,h,64.6);o.position.x=R+2.4;AL.add(h);al.push(o)}
  const AN=parte('anel',booster,[0,24,0]);me(new T.CylinderGeometry(R,R,.5,64,1,true),aco(1),AN,67.6);me(new T.CylinderGeometry(R,R,.6,64,1,true),aco(1),AN,70.7);const vg=[];for(let i=0;i<28;i++){const a=i/28*2*Math.PI;vg.push(new T.BoxGeometry(.35,2.7,.28).rotateY(-a).translate(R*Math.cos(a)*.985,69.1,R*Math.sin(a)*.985))}me(mergeGeometries(vg),cinza,AN);{const d=me(new T.SphereGeometry(4.3,40,10,0,2*Math.PI,0,Math.PI/2),est,AN,67.2);d.scale.y=.3}
- // ---- nave (y=0 no fundo da nave)
+ // ---- ship (y=0 at the bottom of the ship)
  const MN=parte('motoresN',nave,[0,-20,0]);const pc=[0,1,2].map(i=>{const a=(i+.5)*2*Math.PI/3;return[.95*Math.cos(a),.95*Math.sin(a)]}),pv=[0,1,2].map(i=>{const a=i*2*Math.PI/3;return[2.95*Math.cos(a),2.95*Math.sin(a)]});inst(mSL,pc,4.1,MN);inst(mVac,pv,5.0,MN);
  const fN=new Fogo([...pc.map(([x,z])=>new T.Matrix4().makeTranslation(x,1.05,z)),...pv.map(([x,z])=>new T.Matrix4().makeScale(1.7,1.5,1.7).setPosition(x,1.05,z))],{comp:1.9,forca:1.1,abre:4});nave.add(fN.g);me(new T.CylinderGeometry(4.4,4.4,.3,64),est,MN,5.0);
  const l3=tanque(parte('loxN',nave,[0,0,30]),5.3,17.5,0,0x2f7fd0),l4=tanque(parte('ch4N',nave,[0,0,30]),17.5,26,0,0xe0701c);
  const CN=parte('chapaN',nave,[0,34,0]);const og=[[R,.6],[R,37]];const ogv=y=>{const t=cl((y-37)/15);return R*Math.pow(1-Math.pow(t,2.1),.72)};for(let i=1;i<=26;i++){const y=37+15*i/26;og.push([Math.max(.02,ogv(y)),y])}casca(og,aco(7),CN);{const c=me(new T.CylinderGeometry(4.35,4.35,.2,48),est,CN,27.3);c.userData.corte=1;for(const[y,r,co]of[[46,1.5,0xe0701c],[49.3,1.05,0x2f7fd0]]){const o=me(new T.SphereGeometry(r,28,18),M(co,.3,.4),CN,y);o.userData.corte=1}for(let i=0;i<4;i++){const o=me(new T.BoxGeometry(5.4,1.5,5.4),M(0xd8d4ca,.6,.1),CN,29+i*2.1);o.userData.corte=1}}
  const ES=parte('escudo',nave,[0,0,-26]);{const L=og.map(q=>new T.Vector2(q[0]+.07,q[1]));me(new T.LatheGeometry(L,48,Math.PI*.5+.0,Math.PI),tile,ES).rotation.y=0}
  const AB=parte('abas',nave,[0,0,0]);const aba=(pts,y,lado,x)=>{const sh=new T.Shape(pts.map(p=>new T.Vector2(...p)));const g=new T.ExtrudeGeometry(sh,{depth:.35,bevelEnabled:true,bevelSize:.06,bevelThickness:.06,bevelSegments:1});const o=me(g,[pr,cinza],AB,y);o.scale.x=lado;o.position.x=lado*x;o.position.z=-.5;o.rotation.y=lado*.28;return o};const abas=[];for(const l of[1,-1]){abas.push(aba([[0,0],[3.6,0],[3.9,1.2],[3.4,6.5],[1.6,10],[0,11.4]],1.2,l,R-.1));abas.push(aba([[0,0],[2.5,.4],[2.7,1.4],[1.5,5.2],[0,7.2]],38.6,l,R-.75))}
- // ---- torre e mesa
+ // ---- tower and mount
  const TO=new T.Group();TO.userData={id:'torre',ex:V(0,-30,0)};P.torre=TO;s.add(TO);const chao=me(new T.CircleGeometry(9000,96).rotateX(-Math.PI/2),conc,TO);chao.castShadow=false;
  const viga=[];const bar=(a,b,e)=>{const d=b.clone().sub(a),g=new T.BoxGeometry(e,d.length(),e);g.applyQuaternion(new T.Quaternion().setFromUnitVectors(V(0,1,0),d.clone().normalize()));g.translate((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);viga.push(g)};
  for(let i=0;i<6;i++){const a=i*Math.PI/3+.3;bar(V(9*Math.cos(a),0,9*Math.sin(a)),V(7*Math.cos(a),BASE-1.4,7*Math.sin(a)),1.7)}me(new T.CylinderGeometry(8.2,8.2,2.4,48,1,true),esc,TO,BASE-.9);{const an=me(new T.RingGeometry(4.75,8.2,64).rotateX(-Math.PI/2),est,TO,BASE+.3)}
  const tx=-22,H=146,w=5.5;for(const[a,b]of[[1,1],[1,-1],[-1,1],[-1,-1]])bar(V(tx+a*w,0,b*w),V(tx+a*w,H,b*w),1.1);for(let y=0;y<H-1;y+=12){const Y=Math.min(H,y+12);for(const[a,b,c,d]of[[1,1,1,-1],[1,-1,-1,-1],[-1,-1,-1,1],[-1,1,1,1]]){bar(V(tx+a*w,Y,b*w),V(tx+c*w,Y,d*w),.6);bar(V(tx+a*w,y,b*w),V(tx+c*w,Y,d*w),.42)}}
  me(mergeGeometries(viga),est,TO);const br=new T.Group();TO.add(br);for(const l of[1,-1]){const g=[];const y=BASE+58;const b2=(a,b,e)=>{const d=b.clone().sub(a),q=new T.BoxGeometry(e,d.length(),e);q.applyQuaternion(new T.Quaternion().setFromUnitVectors(V(0,1,0),d.clone().normalize()));q.translate((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);g.push(q)};b2(V(0,0,0),V(26,0,0),.8);b2(V(0,4,0),V(26,1.4,0),.8);for(let i=0;i<6;i++)b2(V(i*4.4,0,0),V(i*4.4+2.2,3.6-i*.4,0),.4);const o=me(mergeGeometries(g),M(0x33363b,.5,.6),br,y);o.position.x=tx+w;o.position.z=l*6.2;o.userData.l=l}
  {const g=new T.BoxGeometry(12,2.2,2.2);const o=me(g,est,TO,BASE+HB+12);o.position.x=tx+w+5}
- // ---- comparação de tamanhos
+ // ---- size comparison
  const CO=new T.Group();s.add(CO);CO.visible=false;{const pe=M(0xe9b22b,.7,0);const h=new T.Group();h.position.set(16,0,12);me(new T.CapsuleGeometry(.24,.62,4,10),pe,h,1.0);me(new T.SphereGeometry(.14,14,10),pe,h,1.62);for(const x of[-.11,.11]){me(new T.CapsuleGeometry(.09,.62,3,8),pe,h,.42).position.x=x}CO.add(h);
   const on=new T.Group();on.position.set(27,0,10);me(new T.BoxGeometry(12,2.9,2.5),M(0xc7452e,.5,.1),on,1.9);me(new T.BoxGeometry(11.4,.9,2.56),M(0x15181c,.15,.3),on,2.4);for(const x of[-3.8,3.8])me(new T.CylinderGeometry(.5,.5,2.6,18).rotateX(Math.PI/2),pr,on,.5).position.x=x;CO.add(on);
   const pd=me(new T.BoxGeometry(22,123,18),M(0xffffff,.7,0,{map:textura(256,1024,(g,w,h)=>{g.fillStyle='#cfc8bb';g.fillRect(0,0,w,h);for(let j=0;j<41;j++)for(let i=0;i<8;i++){g.fillStyle=rnd()>.7?'#8fa5b5':'#5b6b78';g.fillRect(i*32+5,j*h/41+6,22,h/41-10)}},[1,1])}),CO,61.5);pd.position.x=52}
- // ---- céu, Terra
+ // ---- sky, Earth
  const uc={alt:{value:0},sol:{value:V(.55,.28,.55).normalize()}};
  const ceu=new T.Mesh(new T.SphereGeometry(1,48,32),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,depthTest:false,uniforms:uc,vertexShader:`varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww;}`,fragmentShader:RUIDO+`varying vec3 d;uniform float alt;uniform vec3 sol;void main(){vec3 n=normalize(d);float a=exp(-alt/14.);float dip=-sqrt(2.*alt/6371.);float y=max(n.y-dip,0.);float hz=exp(-y*(3.+alt*.35));vec3 c=mix(vec3(.022,.055,.16),vec3(.62,.27,.13),exp(-y*6.5))*a;c+=vec3(.35,.60,1.)*hz*(1.-a)*.8;float s=max(dot(n,sol),0.);c+=vec3(1.,.72,.42)*(pow(s,8.)*.35*a+pow(s,900.)*14.);float cl=smoothstep(.5,.8,fb3(vec3(n.xz/(n.y+.22)*2.2,1.)))*smoothstep(.02,.2,n.y)*a;c=mix(c,vec3(.55,.26,.20),cl*.5);
   vec3 g=n*240.;vec3 i=floor(g);float st=step(.994,h3(i))*smoothstep(.45,.1,length(fract(g)-.5));c+=st*(1.-a)*1.3;gl_FragColor=vec4(c,1.);}`}));ceu.frustumCulled=false;ceu.renderOrder=-10;s.add(ceu);
  const RT=60000;const terra=new T.Mesh(new T.SphereGeometry(RT,160,120),new T.ShaderMaterial({uniforms:{...uc,g:{value:0}},vertexShader:`varying vec3 n,w;void main(){n=normal;vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,fragmentShader:RUIDO+`varying vec3 n,w;uniform vec3 sol;uniform float alt,g;void main(){vec3 q=n*70.;q.x-=g;float t=fb3(q)+.25*fb3(q*6.);float m=smoothstep(.62,.66,t);vec3 mar=vec3(.012,.05,.11),ter=mix(vec3(.10,.13,.05),vec3(.28,.21,.12),fb3(q*4.));vec3 c=mix(mar,ter,m);float nu=smoothstep(.5,.75,fb3(q*3.+9.)*.7+fb3(q*14.)*.35);float l=max(dot(n,sol),0.)*1.3+.15;c=mix(c,vec3(.85),nu*.85)*l;vec3 v=normalize(cameraPosition-w);vec3 r=reflect(-v,n);c+=(1.-m)*(1.-nu)*pow(max(dot(r,sol),0.),40.)*vec3(1.,.75,.5)*.8;float f=pow(1.-max(dot(v,n),0.),3.5);c=mix(c,vec3(.32,.55,.95)*(.35+l*.6),clamp(f*.95+.12,0.,1.));gl_FragColor=vec4(c,1.);}`}));terra.frustumCulled=false;s.add(terra);
  const sol=new T.DirectionalLight(0xffc894,2.7);sol.position.set(90,110,110);s.add(sol,sol.target);const hem=new T.HemisphereLight(0x7d97c8,0x6a5546,.6);s.add(hem);const lf=new T.PointLight(0xff8a45,0,400,1.4);foguete.add(lf);lf.position.y=-14;
  const nu=new Nuvens(110);s.add(nu.o);const nd=[...Array(110)].map((_,i)=>({f:i/110,a:rnd()*6.283,s:.6+rnd()*.8,q:0,d:rnd()}));
- // ---- estado
+ // ---- state
  const E={fase:'PRONTO',T:-6,t:0,mB:0,mN:0,nB:0,nN:0,cB:1,cN:1,alt:0,vel:0,emp:0,corte:false,abrir:0,sep:0};
  const mostraCorte=v=>{E.corte=v;s.traverse(o=>{if(o.userData.cheio)o.visible=!v;if(o.userData.corte)o.visible=v});P.escudo.visible=P.escudo.userData.on!==false};
  const zerar=()=>{Object.assign(E,{fase:'PRONTO',T:-6,mB:0,mN:0,nB:0,nN:0,cB:1,cN:1,alt:0,vel:0,sep:0});nd.forEach(v=>v.q=0)};
@@ -65,14 +65,14 @@ export function criarFoguete(env){const s=new T.Scene();s.environment=env;s.envi
   const T_=E.T,on=E.fase=='SUBINDO';const aB=on&&T_>-3?(T_<158?1:T_<200?.6:0):0,aN=on&&T_>161?1:0;E.nB=!on||T_<=-3?0:T_<158?Math.round(33*cl((T_+3)/1.6)):T_<200?3:0;E.nN=aN?6:0;E.mB=lag(E.mB,aB,.3);E.mN=lag(E.mN,aN,.3);
   [E.alt,E.vel]=perfil(on||E.fase=='ORBITA'?T_:0);if(on||E.fase=='ORBITA'){E.cB=cl(1-Math.max(0,T_+3)/163*.93);E.cN=cl(1-Math.max(0,T_-161)/351*.95)}
   const vac=1-Math.exp(-E.alt/7.6);E.vac=vac;E.emp=E.nB*230*(E.mB>.05?1:0)+(E.nN?1500:0);
-  // posição: o foguete fica parado e o mundo desce
+  // position: the rocket stays still and the world moves down
   const m=E.alt*1000;TO.position.y=(TO.userData.off||0)-m;CO.position.y=-m;TO.visible=TO.userData.on!==false&&m<2600;CO.visible=!!E.comparar&&m<2600;terra.visible=m>=1500;terra.position.set(0,BASE-RT-m*RT/6371000-20,0);terra.material.uniforms.g.value=Math.max(0,T_-40)*.004;uc.alt.value=E.alt;
   const inc=ss(12,300,T_)*1.32*(on||E.fase=='ORBITA');foguete.rotation.z=-inc;E.inc=inc;
   const d=Math.max(0,T_-162)*(on||E.fase=='ORBITA');E.sep=d;const ds=d*1.2+d*d*.16;booster.position.set(d*d*.05,-ds-E.abrir*0,0);booster.rotation.set(0,0,ss(4,40,d)*2.6);booster.visible=d<95;nave.position.y=HB+E.abrir*26;
   br.children.forEach(o=>o.rotation.y=-o.userData.l*(.0+.75*ss(-6,-3,on?T_:-9)));for(const o of al)o.rotation.x=Math.sin(E.t*.7)*.0;
   fB.quantos(E.nB>3||!on?33:3);fB.passo(E.t,E.mB,vac);fG.passo(E.t+3,E.nB>3?E.mB:E.mB*.0,vac);fN.passo(E.t+7,E.mN,vac);lf.intensity=(E.mB*2600*(E.nB>3?1:.15)+E.mN*600)*(.4+.6*(1-vac));lf.position.y=E.sep>0?HB-8:-14;
   l1.userData.nivel(E.cB);l2.userData.nivel(E.cB);l3.userData.nivel(E.cN);l4.userData.nivel(E.cN);hem.intensity=.6*(1-vac)+.12;sol.intensity=2.7+.9*vac;
-  // fumaça da decolagem
+  // liftoff smoke
   const q=E.mB*cl(1-m/900);nd.forEach((v,i)=>{v.f+=dt/(5+v.d*3);if(v.f>=1){v.f-=1;v.q=q;v.a=Math.random()*6.283;v.s=.6+Math.random()*.8}const f=v.f,r=10+75*(1-(1-f)**2)*v.s,z=(4+20*f**.7)*v.s;const br_=q*(1-f)**3;nu.por(i,r*Math.cos(v.a),z*.5+16*f*f-m,r*Math.sin(v.a),z,.44+br_*1.2,.36+br_*.42,.33+br_*.08,.62*v.q*Math.min(1,f*7)*(1-f)**1.2)});nu.o.material.uniforms.chao.value=-m;nu.pronto();nu.o.visible=m<2600&&nd.some(v=>v.q>.01)}
  mostraCorte(false);passo(0);
  return{cena:s,partes:P,E,passo,corte:mostraCorte,zerar,lancar(){zerar();E.fase='SUBINDO'},foguete,nave,booster}}
